@@ -54,3 +54,7 @@ def test_bonferroni_multiplies_and_caps():
     assert stats_utils.bonferroni([0.0001, 0.1343, 0.0384]) == [0.0003, 0.4029, 0.1152]
     assert stats_utils.bonferroni([0.02, 0.5]) == [0.04, 1.0]
     assert stats_utils.bonferroni([0.6, 0.7]) == [1.0, 1.0]
+
+
+def test_mape_skips_zero_actual():
+    assert stats_utils.mape([100, 0, 200], [90, 5, 230]) == 12.5
