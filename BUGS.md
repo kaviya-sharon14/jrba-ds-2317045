@@ -1,0 +1,10 @@
+# Bugs Fixed in `stats_utils.py`
+
+| # | Function | What goes wrong | Cause in the code | Fix | How I found it |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `pct_change` | `pct_change(200, 250)` returned `20.0` instead of `25.0` | Divided `(new - old)` by `new` instead of `old` | Changed `/ new` to `/ old` | Starter test `test_pct_change_uses_old_value` failed with `assert 20.0 == 25.0` against the docstring rule |
+| 2 | `sample_std` | `sample_std([2, 4, 4, 4, 5, 5, 7, 9])` returned `2.0` instead of `2.138` | Divided sum of squared deviations by `len(values)` (population) instead of `len(values) - 1` (sample) | Changed `/ len(values)` to `/ (len(values) - 1)` | Wrote `test_sample_std_divides_by_n_minus_1` from docstring; pytest failed with `assert 2.0 == 2.138` |
+| 3 | `proportion_ci` | `proportion_ci(48, 1200)` returned `(0.0397, 0.0403)` instead of `(0.0289, 0.0511)` | Computed `math.sqrt(p * (1 - p)) / n` instead of `math.sqrt(p * (1 - p) / n)` | Moved `/ n` inside `math.sqrt(...)` | Wrote `test_proportion_ci_uses_sqrt_n` from docstring; pytest failed with `assert (0.0397, 0.0403) == (0.0289, 0.0511)` |
+| 4 | `two_sided_p` | `two_sided_p(1.96)` returned `0.025` instead of `0.05` (and negative `z` returned > 0.5) | Returned one-sided `1 - NormalDist().cdf(z)` without `abs(z)` or `* 2` | Changed to `2 * (1 - NormalDist().cdf(abs(z)))` | Wrote `test_two_sided_p_symmetric` from docstring; pytest failed with `assert 0.025 == 0.05` |
+| 5 | `bonferroni` | `bonferroni([0.0001, 0.1343, 0.0384])` returned `[0.0, 0.0448, 0.0128]` instead of `[0.0003, 0.4029, 0.1152]` | Divided by `k` (`p / k`) instead of multiplying by `k`, and did not cap at `1.0` | Changed to `min(1.0, p * k)` | Wrote `test_bonferroni_multiplies_and_caps` from docstring; pytest failed with `[0.0, 0.0448, 0.0128]` |
+| 6 | `mape` | `mape([100, 0, 200], [90, 5, 230])` raised `ZeroDivisionError` | Did not skip pairs where `actual == 0` | Added `if a != 0` filter in list comprehension | Wrote `test_mape_skips_zero_actual` from docstring; pytest failed with `ZeroDivisionError: division by zero` |
